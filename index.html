@@ -1,0 +1,1687 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<title>📚 수업열기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Jua&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:'KyoboHandwriting2019';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_20-04@1.0/KyoboHand.woff') format('woff');font-weight:normal;font-display:swap}
+@font-face{font-family:'Paperozi';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-7Bold.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Paperozi';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-8ExtraBold.woff2') format('woff2');font-weight:800;font-display:swap}
+@font-face{font-family:'Paperozi';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-9Black.woff2') format('woff2');font-weight:900;font-display:swap}
+
+/* ── 1. Variables ──────────────────────────────────── */
+:root{
+  color-scheme:light;
+  --bg-cream:#FFF8EC;--bg-mint:#E8F7EE;--bg-sky:#E8F4FD;--bg-pink:#FDECEF;--bg-sun:#FFF6D6;
+  --acc-coral:#FF8A7A;--acc-sun:#FFC93C;--acc-grass:#6BCB77;--acc-sky:#5BB6FF;--acc-purple:#B084EB;
+  --primary:#5BB6FF;--primary-dark:#3F95DB;--secondary:#FFC93C;--success:#6BCB77;--danger:#FF6B6B;
+  --bg:var(--bg-cream);--card:#FFFFFF;--card-empty:#FFFBF0;
+  --text:#1B3A57;--text-sub:#5A7A99;
+  --overlay:rgba(27,58,87,.45);
+  --popup-shadow:0 24px 60px rgba(27,58,87,.25);
+  --card-shadow:0 6px 20px rgba(91,182,255,.12);
+  --card-shadow-hover:0 12px 32px rgba(91,182,255,.22);
+  --radius:24px;--radius-sm:16px;
+  --fs-h1:clamp(24px,1.7vw,30px);
+  --fs-card-title:clamp(18px,1.3vw,24px);
+  --fs-body:clamp(17px,1.1vw,20px);
+  --fs-small:15px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{
+  font-family:'Noto Sans KR','맑은 고딕',sans-serif;
+  color:var(--text);
+  background:linear-gradient(135deg,var(--bg-cream) 0%,var(--bg-sky) 60%,var(--bg-mint) 100%);
+  min-height:100vh;
+}
+body::before{
+  content:'';position:fixed;inset:0;
+  background:radial-gradient(circle at 90% 10%,rgba(255,201,60,.18),transparent 40%),
+             radial-gradient(circle at 10% 90%,rgba(176,132,235,.14),transparent 40%);
+  pointer-events:none;z-index:0;
+}
+#app{position:relative;z-index:1}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,textarea,select{font-family:inherit;color:var(--text)}
+:focus-visible{outline:3px solid var(--acc-sky);outline-offset:2px;border-radius:8px}
+h1,h2,.popup-title,.card-title{font-family:'Jua','Noto Sans KR',sans-serif;letter-spacing:.5px}
+
+/* ── Keyframes ──────────────────────────────────────── */
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes bounceIn{0%{transform:translateY(20px) scale(.92);opacity:0}60%{transform:translateY(-4px) scale(1.02);opacity:1}100%{transform:translateY(0) scale(1);opacity:1}}
+@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}75%{transform:rotate(-2deg)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes fadeOut{to{opacity:0}}
+@keyframes popupOut{to{transform:scale(.9);opacity:0}}
+@keyframes toastIn{from{transform:translateY(-30px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes toastOut{to{transform:translateY(-30px);opacity:0}}
+@keyframes particleFall{to{transform:translateY(110vh) rotate(540deg);opacity:.3}}
+@keyframes celebrateIn{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes fadeUp{to{opacity:1;transform:translateY(0)}}
+
+/* ── 2. Layout ──────────────────────────────────────── */
+#app{display:grid;grid-template-rows:auto 1fr auto;min-height:100vh;padding:12px 16px;gap:10px}
+
+/* Header */
+header{
+  display:flex;align-items:center;gap:12px;padding:10px 18px;
+  background:rgba(255,255,255,.75);backdrop-filter:blur(10px);
+  border-radius:var(--radius);box-shadow:var(--card-shadow);flex-wrap:wrap;
+}
+header h1{
+  font-family:'Paperozi','Jua','Noto Sans KR',sans-serif;
+  font-size:var(--fs-h1);font-weight:900;display:flex;align-items:center;gap:8px;
+  color:var(--primary);
+}
+.header-subject-btn{
+  padding:10px 22px;border-radius:14px;
+  background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+  color:#fff;font-size:clamp(16px,1.2vw,20px);font-weight:800;
+  box-shadow:var(--card-shadow);transition:.2s;
+  display:flex;align-items:center;gap:8px;
+}
+.header-subject-btn:hover{transform:translateY(-2px);box-shadow:var(--card-shadow-hover)}
+.header-subject-btn.empty-sub{background:linear-gradient(135deg,#E8F4FD,#fff);color:var(--text-sub);border:2px dashed var(--primary)}
+.header-school{font-size:var(--fs-small);color:var(--text-sub);font-weight:600}
+header .actions{display:flex;gap:8px;margin-left:auto}
+header .actions button{
+  height:44px;padding:0 16px;border-radius:12px;background:#fff;
+  font-size:var(--fs-small);font-weight:700;box-shadow:var(--card-shadow);transition:.2s;
+  display:flex;align-items:center;gap:6px;white-space:nowrap;
+}
+header .actions button:hover{transform:translateY(-2px);box-shadow:var(--card-shadow-hover)}
+header .actions button.primary-btn{background:var(--success);color:#fff}
+header .actions button.icon-btn{width:44px;padding:0;justify-content:center;font-size:20px}
+
+/* Main grid */
+main{display:grid;grid-template-columns:0.7fr 1.8fr 1.0fr auto;gap:12px;min-height:0;align-items:stretch}
+.col{display:flex;flex-direction:column;gap:12px;min-height:0}
+#col-video{min-width:200px;max-width:260px}
+
+/* Footer */
+footer{
+  display:flex;align-items:center;gap:14px;padding:10px 18px;
+  background:rgba(255,255,255,.65);backdrop-filter:blur(10px);
+  border-radius:var(--radius);
+}
+footer .progress-wrap{flex:1;height:14px;background:rgba(0,0,0,.07);border-radius:99px;overflow:hidden}
+footer .progress-bar{height:100%;background:linear-gradient(90deg,var(--primary),var(--success));width:0%;transition:width .5s ease;border-radius:99px}
+footer .status{font-weight:700;font-size:var(--fs-body);white-space:nowrap}
+footer .status.done{color:var(--success)}
+footer .progress-steps{font-size:13px;color:var(--text-sub);font-weight:600;white-space:nowrap}
+
+/* ── 3. Cards ──────────────────────────────────────── */
+.card{
+  background:var(--card);border-radius:var(--radius);padding:16px;
+  box-shadow:var(--card-shadow);transition:.25s;
+  display:flex;flex-direction:column;gap:10px;
+  position:relative;overflow:hidden;
+}
+.card.empty{background:var(--card-empty);border:3px dashed #C7D5EE}
+.card.filled{border:3px solid var(--success)}
+.card-title{
+  font-size:var(--fs-card-title);font-weight:700;
+  display:flex;align-items:center;gap:8px;
+}
+.card-badge{
+  margin-left:auto;background:var(--success);color:#fff;
+  font-size:14px;padding:3px 10px;border-radius:99px;font-weight:700;flex-shrink:0;
+}
+
+/* ── 4. Col1: 수업정보 ─────────────────────────────── */
+
+/* 과목 카드 */
+.subject-display{
+  text-align:center;padding:18px;cursor:pointer;border-radius:18px;
+  background:linear-gradient(135deg,#E8F4FD,#fff);border:3px dashed #a0c4e8;
+  transition:.2s;
+}
+.subject-display:hover{transform:translateY(-2px);box-shadow:var(--card-shadow-hover);border-style:solid;border-color:var(--primary)}
+.subject-display .emoji{font-size:clamp(32px,3vw,48px);line-height:1;display:block;margin-bottom:8px}
+.subject-display .name{font-size:clamp(20px,1.6vw,28px);font-weight:900;color:var(--primary)}
+.subject-display.selected{
+  background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+  border-style:solid;border-color:transparent;color:#fff;
+}
+.subject-display.selected .name{color:#fff}
+
+/* 단원/차시 카드 */
+.info-field{display:flex;flex-direction:column;gap:3px}
+.info-label{font-size:13px;font-weight:700;color:var(--text-sub);letter-spacing:.5px}
+.info-value{
+  font-size:clamp(16px,1.15vw,19px);font-weight:700;color:var(--text);
+  padding:8px 12px;border-radius:10px;background:#F8FAFF;
+  cursor:pointer;transition:.15s;border:2px solid transparent;min-height:40px;
+  display:flex;align-items:center;
+}
+.info-value:hover{background:#EEF5FF;border-color:var(--primary)}
+.info-value.editing{border-color:var(--primary);background:#fff}
+.info-input{
+  width:100%;padding:8px 12px;border-radius:10px;background:#fff;
+  border:2px solid var(--primary);font-size:clamp(15px,1.1vw,18px);font-weight:700;
+  outline:none;resize:none;line-height:1.4;
+}
+.session-row{display:flex;align-items:center;gap:8px}
+.session-num{
+  width:64px;padding:8px;text-align:center;border-radius:10px;
+  border:2px solid #E5E7EB;font-size:clamp(16px,1.2vw,20px);font-weight:800;
+  background:#fff;outline:none;transition:.15s;
+}
+.session-num:focus{border-color:var(--primary)}
+.session-sep{font-size:20px;font-weight:900;color:var(--text-sub)}
+
+/* 성취기준 카드 */
+.acc-toggle-btn{
+  padding:8px 14px;border-radius:10px;background:#F0F4FF;
+  font-size:var(--fs-small);font-weight:700;color:var(--primary);
+  transition:.2s;text-align:left;width:100%;display:flex;align-items:center;justify-content:space-between;
+}
+.acc-toggle-btn:hover{background:#E0EEFF}
+.acc-body{overflow:hidden;transition:max-height .3s ease;max-height:0}
+.acc-body.open{max-height:200px}
+.acc-textarea{
+  width:100%;min-height:80px;padding:10px 12px;border-radius:10px;
+  border:2px solid #E5E7EB;font-size:clamp(14px,1vw,16px);line-height:1.5;
+  resize:vertical;outline:none;background:#FAFCFF;
+}
+.acc-textarea:focus{border-color:var(--primary)}
+
+/* ── 5. Col2: 수업목표 + 학생 ─────────────────────── */
+.col2-card{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+
+/* 목표 영역 (flex:7) + 학생 영역 (flex:3) */
+.goals-student-wrap{flex:1;display:flex;flex-direction:column;gap:8px;min-height:0}
+.goals-section{flex:7;display:flex;flex-direction:column;gap:8px;min-height:0}
+.student-section{flex:3;display:flex;flex-direction:column;gap:6px;min-height:0}
+
+/* A/B/C 목표 박스 */
+.goal-boxes{flex:1;display:flex;flex-direction:column;gap:6px;min-height:0}
+.goal-box{
+  flex:1;min-height:80px;border-radius:16px;padding:10px 12px;
+  display:flex;flex-direction:column;gap:6px;border:3px solid transparent;
+  transition:.15s;position:relative;
+}
+.goal-box.level-A{background:linear-gradient(135deg,rgba(91,182,255,.12),rgba(91,182,255,.05));border-color:rgba(91,182,255,.4)}
+.goal-box.level-B{background:linear-gradient(135deg,rgba(107,203,119,.12),rgba(107,203,119,.05));border-color:rgba(107,203,119,.4)}
+.goal-box.level-C{background:linear-gradient(135deg,rgba(255,201,60,.12),rgba(255,201,60,.05));border-color:rgba(255,201,60,.5)}
+.goal-box.drag-over{box-shadow:0 0 0 3px var(--primary);transform:scale(1.01)}
+
+.goal-box-header{display:flex;align-items:flex-start;gap:8px}
+.level-badge{
+  width:32px;height:32px;border-radius:10px;
+  font-size:16px;font-weight:900;color:#fff;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+}
+.level-badge.A{background:var(--acc-sky)}
+.level-badge.B{background:var(--acc-grass)}
+.level-badge.C{background:var(--acc-sun);color:#7A5300}
+.goal-text-wrap{flex:1}
+.goal-text{
+  font-size:clamp(16px,1.2vw,20px);font-weight:700;color:var(--text);
+  cursor:pointer;padding:6px 10px;border-radius:8px;transition:.15s;
+  min-height:32px;display:flex;align-items:center;
+}
+.goal-text:hover{background:rgba(0,0,0,.06)}
+.goal-text.placeholder{color:var(--text-sub);font-weight:500;font-style:italic}
+.goal-input{
+  width:100%;padding:6px 10px;border:2px solid var(--primary);border-radius:8px;
+  font-size:clamp(16px,1.2vw,20px);font-weight:700;background:#fff;outline:none;
+}
+
+/* 드롭존 (학생카드들) */
+.goal-drop-zone{
+  display:flex;flex-wrap:wrap;gap:6px;min-height:36px;
+  padding:4px;border-radius:10px;border:2px dashed transparent;transition:.15s;
+}
+.goal-drop-zone.drag-over{border-color:var(--primary);background:rgba(91,182,255,.08)}
+
+/* 학생 칩 (크게) */
+.student-chip{
+  font-size:clamp(20px,1.8vw,28px);font-weight:800;
+  padding:14px 22px;border-radius:16px;
+  min-width:90px;text-align:center;cursor:grab;
+  user-select:none;touch-action:none;
+  transition:.15s;box-shadow:0 3px 10px rgba(0,0,0,.12);
+  border:2px solid transparent;
+  background:#fff;color:var(--text);
+}
+.student-chip:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.student-chip.dragging{opacity:.35;transform:rotate(3deg) scale(1.05)}
+.student-chip.ghost{
+  position:fixed;pointer-events:none;z-index:9999;
+  opacity:.88;transform:rotate(4deg) scale(1.08);
+  box-shadow:0 14px 36px rgba(0,0,0,.28);
+}
+.student-chip.in-A{background:linear-gradient(135deg,#D4EEFF,#E8F4FD);border-color:var(--acc-sky);color:var(--primary-dark)}
+.student-chip.in-B{background:linear-gradient(135deg,#D4F5DA,#E8F7EE);border-color:var(--acc-grass);color:#2E7D32}
+.student-chip.in-C{background:linear-gradient(135deg,#FFF3C4,#FFF8DC);border-color:var(--acc-sun);color:#7A5300}
+/* 드롭존 안 카드는 칸 넘침 방지 */
+.goal-drop-zone .student-chip{font-size:clamp(16px,1.3vw,20px);padding:8px 14px;min-width:70px}
+
+/* 학생 목록 풀 */
+.student-pool{
+  display:flex;flex-wrap:wrap;gap:6px;padding:6px;
+  border-radius:12px;background:#F8FAFF;border:2px dashed #C7D5EE;
+  min-height:52px;transition:.15s;
+}
+.student-pool.drag-over{border-color:var(--primary);background:#EEF5FF}
+.student-section-title{font-size:13px;font-weight:700;color:var(--text-sub);letter-spacing:.5px}
+
+/* ── 6. Col3: 활동 ─────────────────────────────────── */
+.activities-list{flex:1;display:flex;flex-direction:column;gap:6px;overflow-y:auto;min-height:0}
+.activity-item{
+  display:flex;align-items:center;gap:8px;padding:8px 12px;
+  background:#F8FAFF;border-radius:12px;border:2px solid transparent;
+  transition:.15s;cursor:pointer;
+}
+.activity-item:hover{background:#EEF5FF;border-color:var(--primary)}
+.activity-item.active-act{background:linear-gradient(135deg,#E8F5E9,#F0FFF4);border-color:var(--success)}
+.activity-num{
+  min-width:30px;height:30px;border-radius:8px;
+  background:var(--primary);color:#fff;font-size:14px;font-weight:900;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.activity-item.active-act .activity-num{background:var(--success)}
+.act-input{
+  flex:1;border:none;background:transparent;font-size:clamp(15px,1.1vw,18px);
+  font-weight:700;outline:none;color:var(--text);
+}
+.act-del{
+  width:26px;height:26px;border-radius:6px;background:#FFE5E5;color:var(--danger);
+  font-size:14px;font-weight:900;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;opacity:0;transition:.15s;
+}
+.activity-item:hover .act-del{opacity:1}
+.act-del:hover{background:var(--danger);color:#fff}
+.act-done-mark{font-size:18px;color:var(--success);font-weight:900;flex-shrink:0}
+.add-act-btn{
+  padding:12px;border-radius:12px;background:#F8FAFF;
+  border:2px dashed #C7D5EE;font-size:var(--fs-small);font-weight:700;
+  color:var(--text-sub);text-align:center;cursor:pointer;transition:.15s;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.add-act-btn:hover{background:#EEF5FF;border-color:var(--primary);color:var(--primary)}
+
+/* 활동 드래그 핸들 */
+.act-drag-handle{
+  cursor:grab;color:#C7D5EE;font-size:16px;flex-shrink:0;padding:0 2px;
+}
+.act-drag-handle:active{cursor:grabbing}
+
+/* ── 7. Col4: 영상 ─────────────────────────────────── */
+#col-video{display:none}
+#col-video.visible{display:flex}
+.video-thumb{
+  width:100%;aspect-ratio:16/9;border-radius:12px;background:#E5E7EB;
+  overflow:hidden;position:relative;cursor:pointer;flex-shrink:0;
+}
+.video-thumb img{width:100%;height:100%;object-fit:cover}
+.video-thumb .play-overlay{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.2);
+}
+.video-thumb .play-btn{
+  width:52px;height:52px;background:rgba(255,255,255,.9);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:24px;
+}
+.video-title{font-size:14px;font-weight:700;line-height:1.4;color:var(--text);flex:1}
+.video-url-row{display:flex;gap:6px;align-items:center}
+.video-url-input{
+  flex:1;padding:8px 10px;border:2px solid #E5E7EB;border-radius:10px;
+  font-size:13px;outline:none;background:#FAFCFF;
+}
+.video-url-input:focus{border-color:var(--primary)}
+.video-url-btn{
+  padding:8px 12px;border-radius:10px;background:var(--primary);color:#fff;
+  font-size:13px;font-weight:700;transition:.15s;
+}
+.video-url-btn:hover{background:var(--primary-dark)}
+
+/* ── 8. Popup ──────────────────────────────────────── */
+.popup-overlay{
+  position:fixed;inset:0;background:var(--overlay);z-index:1000;
+  display:none;align-items:center;justify-content:center;padding:20px;
+  animation:fadeIn .2s;
+}
+.popup-overlay.active{display:flex}
+.popup-overlay.closing{animation:fadeOut .2s forwards}
+.popup-card{
+  background:var(--card);border-radius:24px;padding:28px;
+  max-width:720px;width:100%;max-height:90vh;overflow-y:auto;
+  box-shadow:var(--popup-shadow);animation:bounceIn .4s cubic-bezier(.34,1.56,.64,1);
+}
+.popup-card.large{max-width:900px}
+.popup-overlay.closing .popup-card{animation:popupOut .2s forwards}
+.popup-header{display:flex;align-items:center;margin-bottom:18px;gap:12px}
+.popup-title{font-size:clamp(20px,1.5vw,28px);font-weight:700;color:var(--primary);flex:1}
+.popup-close{
+  width:42px;height:42px;border-radius:12px;background:#F0F4FF;
+  font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;transition:.2s;
+}
+.popup-close:hover{background:var(--danger);color:#fff}
+.popup-actions{display:flex;gap:10px;margin-top:16px}
+.popup-actions button{flex:1;padding:14px;border-radius:14px;font-weight:700;font-size:16px;transition:.2s}
+.btn-save{background:var(--success);color:#fff}.btn-save:hover{background:#5BB867}
+.btn-cancel{background:#F0F4FF;color:var(--text-sub)}.btn-cancel:hover{background:#E5E7EB}
+
+/* 과목 선택 그리드 */
+.subject-choice-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;
+}
+.subject-choice-item{
+  background:#F8FAFF;border:2.5px solid transparent;border-radius:16px;
+  padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;
+  cursor:pointer;transition:.15s;min-height:90px;justify-content:center;
+}
+.subject-choice-item:hover{border-color:var(--primary);background:#EEF5FF;transform:translateY(-2px)}
+.subject-choice-item.selected{border-color:var(--primary);background:linear-gradient(135deg,#D4EEFF,#EEF5FF)}
+.subject-choice-item .em{font-size:36px;line-height:1}
+.subject-choice-item .lb{font-size:clamp(14px,1.1vw,17px);font-weight:700}
+
+/* 이전 차시 목록 */
+.prev-list{display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow-y:auto}
+.prev-item{
+  display:flex;align-items:center;gap:12px;padding:14px 16px;
+  background:#F8FAFF;border-radius:14px;cursor:pointer;transition:.15s;border:2px solid transparent;
+}
+.prev-item:hover{border-color:var(--primary);background:#EEF5FF}
+.prev-item .pi-subject{font-size:18px;font-weight:800;color:var(--primary)}
+.prev-item .pi-info{flex:1;font-size:14px;color:var(--text-sub)}
+.prev-item .pi-date{font-size:13px;color:var(--text-sub)}
+.prev-item .pi-session{font-size:14px;font-weight:700;color:var(--text-sub)}
+
+/* 설정 모달 */
+.settings-modal{display:grid;grid-template-columns:190px 1fr;gap:20px;min-height:500px}
+.settings-tabs{display:flex;flex-direction:column;gap:4px;border-right:2px solid #F0F4FF;padding-right:12px}
+.settings-tab{padding:12px 14px;border-radius:10px;font-weight:700;font-size:15px;text-align:left;color:var(--text-sub);transition:.15s}
+.settings-tab:hover{background:#F8FAFF}
+.settings-tab.active{background:var(--primary);color:#fff}
+.settings-content{overflow-y:auto;padding-right:8px}
+.settings-section{display:none}
+.settings-section.active{display:block}
+.settings-section h3{font-size:20px;font-weight:700;margin-bottom:14px;color:var(--primary);font-family:'Jua',sans-serif}
+.field{margin-bottom:14px}
+.field label{display:block;font-weight:700;margin-bottom:6px;font-size:15px}
+.field input,.field textarea,.field select{
+  width:100%;padding:10px 14px;border:2px solid #E5E7EB;border-radius:10px;
+  font-size:15px;outline:none;
+}
+.field input:focus,.field textarea:focus{border-color:var(--primary)}
+.field textarea{min-height:100px;resize:vertical;font-family:inherit}
+.field .hint{font-size:13px;color:var(--text-sub);margin-top:4px}
+.settings-footer{display:flex;gap:10px;padding-top:16px;margin-top:16px;border-top:2px solid #F0F4FF;grid-column:1/-1}
+.settings-footer button{padding:12px 24px;border-radius:12px;font-weight:700;font-size:16px;flex:1}
+.student-list-item{
+  display:flex;gap:6px;align-items:center;padding:10px 12px;
+  background:#F8FAFF;border-radius:10px;margin-bottom:4px;
+}
+.student-list-item .nm{flex:1;font-weight:700;font-size:16px}
+.student-list-item button{
+  padding:6px 10px;border-radius:8px;background:#fff;font-size:13px;font-weight:700;
+  border:1px solid #E5E7EB;transition:.15s;
+}
+.student-list-item button:hover{background:var(--primary);color:#fff}
+.student-list-item button.del:hover{background:var(--danger);color:#fff}
+
+/* 데이터 탭 */
+.data-btn{
+  display:flex;align-items:center;gap:10px;padding:14px 20px;border-radius:12px;
+  font-size:16px;font-weight:700;transition:.2s;margin-bottom:10px;width:100%;
+  background:#F8FAFF;border:2px solid #E5E7EB;
+}
+.data-btn:hover{transform:translateY(-2px);box-shadow:var(--card-shadow-hover)}
+
+/* ── 9. Toast ──────────────────────────────────────── */
+.toast-container{position:fixed;top:28px;left:50%;transform:translateX(-50%);z-index:2000;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{
+  background:var(--text);color:#fff;padding:13px 20px;border-radius:14px;
+  font-weight:700;font-size:16px;box-shadow:var(--popup-shadow);
+  animation:toastIn .3s,toastOut .3s 2.2s forwards;pointer-events:auto;white-space:nowrap;
+}
+.toast.success{background:var(--success)}
+.toast.error{background:var(--danger)}
+
+/* ── 10. Celebration ──────────────────────────────── */
+.celebrate-overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:1500;pointer-events:none}
+.celebrate-overlay.active{display:flex}
+.celebrate-msg{
+  font-family:'Jua',sans-serif;font-size:clamp(32px,3.5vw,56px);font-weight:900;
+  color:var(--primary);background:#fff;padding:28px 56px;border-radius:28px;
+  box-shadow:var(--popup-shadow);animation:celebrateIn .5s;text-align:center;
+}
+.particle{position:fixed;border-radius:4px;pointer-events:none;z-index:1400;animation:particleFall linear forwards}
+
+/* sr-only */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ══ HEADER ══════════════════════════════════════ -->
+  <header>
+    <h1>📚 수업열기</h1>
+    <button id="header-subject-btn" class="header-subject-btn empty-sub" aria-label="과목 선택">
+      <span id="header-subject-emoji">📖</span>
+      <span id="header-subject-name">과목 선택</span>
+    </button>
+    <span class="header-school" id="header-school">학교명 · 학급명</span>
+    <div class="actions">
+      <button id="btn-prev" aria-label="이전 차시 불러오기">📂 이전차시</button>
+      <button id="btn-save" class="primary-btn" aria-label="저장">💾 저장</button>
+      <button id="btn-settings" class="icon-btn" aria-label="설정">⚙️</button>
+    </div>
+  </header>
+
+  <!-- ══ MAIN ════════════════════════════════════════ -->
+  <main>
+
+    <!-- Col1: 수업정보 -->
+    <div class="col" id="col-info">
+
+      <!-- 과목 카드 -->
+      <div class="card" id="card-subject">
+        <div class="card-title">📘 과목</div>
+        <div class="subject-display" id="subject-display" tabindex="0" role="button" aria-label="과목 선택">
+          <span class="emoji" id="subject-emoji">📖</span>
+          <span class="name" id="subject-name">과목을 선택하세요</span>
+        </div>
+      </div>
+
+      <!-- 단원/차시 카드 -->
+      <div class="card" id="card-unit">
+        <div class="card-title">📝 단원·차시</div>
+        <div class="info-field">
+          <span class="info-label">대단원</span>
+          <div class="info-value" id="main-unit-val" data-field="mainUnit" tabindex="0" role="button">클릭하여 입력</div>
+        </div>
+        <div class="info-field">
+          <span class="info-label">소단원</span>
+          <div class="info-value" id="sub-unit-val" data-field="subUnit" tabindex="0" role="button">클릭하여 입력</div>
+        </div>
+        <div class="info-field">
+          <span class="info-label">차시</span>
+          <div class="session-row">
+            <input type="number" class="session-num" id="session-current" min="1" max="999" placeholder="1" aria-label="현재 차시">
+            <span class="session-sep">/</span>
+            <input type="number" class="session-num" id="session-total" min="1" max="999" placeholder="4" aria-label="총 차시">
+            <span style="font-size:14px;color:var(--text-sub);font-weight:700">차시</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 성취기준 카드 -->
+      <div class="card" id="card-achievement">
+        <button class="acc-toggle-btn" id="acc-toggle" aria-expanded="false">
+          <span>📌 성취기준</span>
+          <span id="acc-arrow">▼</span>
+        </button>
+        <div class="acc-body" id="acc-body">
+          <textarea class="acc-textarea" id="acc-textarea" placeholder="성취기준을 입력하세요..." rows="3"></textarea>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Col2: 수업목표 + 학생 -->
+    <div class="col" id="col-goals">
+      <div class="card col2-card" id="card-goals">
+        <div class="card-title">🎯 오늘의 수업목표</div>
+        <div class="goals-student-wrap">
+
+          <!-- 수업목표 영역 (flex:7) -->
+          <div class="goals-section">
+            <div class="goal-boxes" id="goal-boxes">
+              <!-- A, B, C 박스 JS로 렌더링 -->
+            </div>
+          </div>
+
+          <!-- 학생 목록 영역 (flex:3) -->
+          <div class="student-section">
+            <div class="student-section-title">👩‍🎓 학생 목록 (드래그하여 배치)</div>
+            <div class="student-pool" id="student-pool">
+              <!-- 학생 칩 JS로 렌더링 -->
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Col3: 활동 순서 -->
+    <div class="col" id="col-activities">
+      <div class="card" style="flex:1">
+        <div class="card-title">📋 오늘의 활동</div>
+        <div class="activities-list" id="activities-list"></div>
+        <button class="add-act-btn" id="add-act-btn" aria-label="활동 추가">➕ 활동 추가</button>
+      </div>
+    </div>
+
+    <!-- Col4: 영상 (URL 없으면 숨김) -->
+    <div class="col" id="col-video">
+      <div class="card" style="flex:1">
+        <div class="card-title">🎬 수업 영상</div>
+        <div class="video-thumb" id="video-thumb" role="button" tabindex="0" aria-label="영상 열기">
+          <img id="video-img" src="" alt="영상 썸네일">
+          <div class="play-overlay"><div class="play-btn">▶</div></div>
+        </div>
+        <div class="video-title" id="video-title">영상 제목</div>
+        <div class="video-url-row">
+          <input type="url" class="video-url-input" id="video-url-input" placeholder="YouTube URL 입력..." aria-label="YouTube URL">
+          <button class="video-url-btn" id="video-url-btn">적용</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ══ FOOTER ══════════════════════════════════════ -->
+  <footer>
+    <div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+    <div class="progress-steps" id="progress-steps">0/7</div>
+    <div class="status" id="status-text">수업 준비 시작!</div>
+  </footer>
+
+</div><!-- #app -->
+
+<!-- ══ 과목 선택 팝업 ════════════════════════════════ -->
+<div class="popup-overlay" id="subject-overlay" role="dialog" aria-modal="true" aria-labelledby="subject-popup-title">
+  <div class="popup-card large">
+    <div class="popup-header">
+      <h2 class="popup-title" id="subject-popup-title">📘 과목 선택</h2>
+      <button class="popup-close" id="subject-close" aria-label="닫기">✕</button>
+    </div>
+    <div id="subject-body"></div>
+  </div>
+</div>
+
+<!-- ══ 이전 차시 팝업 ════════════════════════════════ -->
+<div class="popup-overlay" id="prev-overlay" role="dialog" aria-modal="true">
+  <div class="popup-card">
+    <div class="popup-header">
+      <h2 class="popup-title">📂 이전 차시 불러오기</h2>
+      <button class="popup-close" id="prev-close" aria-label="닫기">✕</button>
+    </div>
+    <div id="prev-body"></div>
+  </div>
+</div>
+
+<!-- ══ 설정 팝업 ══════════════════════════════════════ -->
+<div class="popup-overlay" id="settings-overlay" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+  <div class="popup-card large">
+    <div class="popup-header">
+      <h2 class="popup-title" id="settings-title">⚙️ 설정</h2>
+      <button class="popup-close" id="settings-close" aria-label="닫기">✕</button>
+    </div>
+    <div class="settings-modal">
+      <div class="settings-tabs" id="settings-tabs">
+        <button class="settings-tab active" data-tab="info">🏫 학급정보</button>
+        <button class="settings-tab" data-tab="students">👨‍🎓 학생 명단</button>
+        <button class="settings-tab" data-tab="data">💾 데이터</button>
+      </div>
+      <div class="settings-content" id="settings-content"></div>
+      <div class="settings-footer">
+        <button class="btn-cancel" id="settings-cancel">취소</button>
+        <button class="btn-save" id="settings-save">💾 저장</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ Celebration ════════════════════════════════════ -->
+<div class="celebrate-overlay" id="celebrate">
+  <div class="celebrate-msg" id="celebrate-msg">🌟 수업 준비 완료!<br>좋은 수업 되세요!</div>
+</div>
+
+<!-- ══ Toasts & ARIA ══════════════════════════════════ -->
+<div class="toast-container" id="toasts"></div>
+<div class="sr-only" id="aria-live" aria-live="polite"></div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<script>
+'use strict';
+
+// ── 과목 데이터 ──────────────────────────────────────
+const SUBJECTS = [
+  {name:'바른 생활',  emoji:'🌟'},
+  {name:'슬기로운 생활',emoji:'🔍'},
+  {name:'즐거운 생활',emoji:'🎈'},
+  {name:'국어',      emoji:'📚'},
+  {name:'사회',      emoji:'🌍'},
+  {name:'수학',      emoji:'🔢'},
+  {name:'과학',      emoji:'🔬'},
+  {name:'실과',      emoji:'🔧'},
+  {name:'진로와 직업',emoji:'🧭'},
+  {name:'체육',      emoji:'⚽'},
+  {name:'음악',      emoji:'🎵'},
+  {name:'미술',      emoji:'🎨'},
+  {name:'정보통신활용',emoji:'💻'},
+  {name:'생활영어',  emoji:'💬'},
+  {name:'보건',      emoji:'🏥'},
+  {name:'창체',      emoji:'🎭'},
+  {name:'일상생활 활동',emoji:'🏠'},
+];
+
+const LEVELS = ['A','B','C'];
+const LEVEL_COLORS = {A:'var(--acc-sky)', B:'var(--acc-grass)', C:'var(--acc-sun)'};
+
+// ── 앱 ──────────────────────────────────────────────
+const App = {
+  audio: null, muted: false,
+  ttsVoices: [], ttsLastText: '', ttsLastAt: 0, ttsUnlocked: false,
+  settings: null,
+  record: null,
+  settingsTab: 'info',
+  dragState: null,  // 드래그 상태
+  celebratedComplete: false,
+
+  // ── init ──────────────────────────────────────────
+  init() {
+    if ('speechSynthesis' in window) {
+      try {
+        this.ttsVoices = window.speechSynthesis.getVoices();
+        window.speechSynthesis.onvoiceschanged = () => { this.ttsVoices = window.speechSynthesis.getVoices(); };
+      } catch(e){}
+    }
+    this.loadSettings();
+    this.loadRecord();
+    this.bindGlobal();
+    this.renderAll();
+  },
+
+  // ── Settings ──────────────────────────────────────
+  loadSettings() {
+    try { this.settings = JSON.parse(localStorage.getItem('uc_settings') || 'null'); }
+    catch(e){ this.settings = null; }
+    if (!this.settings) this.settings = { schoolName:'', className:'', students:[] };
+    if (!Array.isArray(this.settings.students)) this.settings.students = [];
+    this.applySettingsToUI();
+  },
+  applySettingsToUI() {
+    const s = this.settings;
+    const school = (s.schoolName || '학교명') + ' · ' + (s.className || '학급명');
+    document.getElementById('header-school').textContent = school;
+  },
+  saveSettingsData() {
+    localStorage.setItem('uc_settings', JSON.stringify(this.settings));
+  },
+
+  // ── Record ────────────────────────────────────────
+  emptyRecord() {
+    return {
+      subject: '', subjectEmoji: '',
+      mainUnit: '', subUnit: '', achievement: '',
+      session: { current: '', total: '' },
+      goals: { A: '', B: '', C: '' },
+      studentGoals: {},   // { 이름: 'A'|'B'|'C'|'pool' }
+      activities: [],
+      videoUrl: '', videoTitle: '',
+      savedAt: null,
+    };
+  },
+  loadRecord(key) {
+    if (key) {
+      try { this.record = JSON.parse(localStorage.getItem(key) || 'null') || this.emptyRecord(); }
+      catch(e){ this.record = this.emptyRecord(); }
+    } else {
+      // 가장 최근 uc_record_ 불러오거나 빈 record
+      this.record = this.emptyRecord();
+    }
+  },
+  autoSave() {
+    if (!this.record.subject && !this.record.mainUnit) return;
+    const key = this.makeRecordKey();
+    this.record.savedAt = new Date().toISOString();
+    try { localStorage.setItem(key, JSON.stringify(this.record)); }
+    catch(e){ this.toast('저장 공간 부족. 이전 기록을 삭제해주세요.','error'); }
+    this.updateProgress();
+  },
+  makeRecordKey() {
+    const r = this.record;
+    const sc = String(r.session.current || '').padStart(2,'0');
+    const st = String(r.session.total || '').padStart(2,'0');
+    const subj = (r.subject||'unknown').replace(/\s+/g,'_');
+    return `uc_record_${subj}_${sc}_${st}_${Date.now()}`;
+  },
+  saveRecord(showToast) {
+    if (!this.record.subject && !this.record.mainUnit) {
+      this.toast('과목 또는 단원을 먼저 입력해주세요','error');
+      return;
+    }
+    const key = this.makeRecordKey();
+    this.record.savedAt = new Date().toISOString();
+    try {
+      localStorage.setItem(key, JSON.stringify(this.record));
+      if (showToast !== false) this.toast('💾 저장 완료!','success');
+      this.playSound('save');
+    } catch(e){
+      this.toast('저장 실패: 저장 공간이 부족합니다','error');
+    }
+  },
+  getAllRecords() {
+    const keys = Object.keys(localStorage).filter(k => k.startsWith('uc_record_'));
+    const records = [];
+    keys.forEach(k => {
+      try {
+        const r = JSON.parse(localStorage.getItem(k));
+        if (r) records.push({ key: k, ...r });
+      } catch(e){}
+    });
+    records.sort((a,b) => (b.savedAt||'').localeCompare(a.savedAt||''));
+    return records;
+  },
+
+  // ── Render All ────────────────────────────────────
+  renderAll() {
+    this.renderSubjectHeader();
+    this.renderSubjectCard();
+    this.renderUnitCard();
+    this.renderGoalBoxes();
+    this.renderStudentPool();
+    this.renderActivities();
+    this.renderVideo();
+    this.updateProgress();
+  },
+
+  // ── Subject ───────────────────────────────────────
+  renderSubjectHeader() {
+    const r = this.record;
+    const btn = document.getElementById('header-subject-btn');
+    document.getElementById('header-subject-emoji').textContent = r.subjectEmoji || '📖';
+    document.getElementById('header-subject-name').textContent = r.subject || '과목 선택';
+    btn.classList.toggle('empty-sub', !r.subject);
+  },
+  renderSubjectCard() {
+    const r = this.record;
+    const disp = document.getElementById('subject-display');
+    document.getElementById('subject-emoji').textContent = r.subjectEmoji || '📖';
+    document.getElementById('subject-name').textContent = r.subject || '과목을 선택하세요';
+    disp.classList.toggle('selected', !!r.subject);
+  },
+  openSubjectPopup() {
+    this.ensureAudio();
+    const customSubjects = this.getCustomSubjects();
+    const allSubjects = [...SUBJECTS, ...customSubjects.map(n => ({ name:n, emoji:'📌' }))];
+    const html = `
+      <div class="subject-choice-grid" id="subject-grid">
+        ${allSubjects.map((s,i) => `
+          <div class="subject-choice-item${this.record.subject===s.name?' selected':''}"
+               data-name="${s.name}" data-emoji="${s.emoji}"
+               tabindex="0" role="button" aria-label="${s.name}">
+            <span class="em">${s.emoji}</span>
+            <span class="lb">${s.name}</span>
+          </div>
+        `).join('')}
+        <div class="subject-choice-item" id="subject-custom-btn" tabindex="0" role="button">
+          <span class="em">➕</span>
+          <span class="lb">직접입력</span>
+        </div>
+      </div>
+    `;
+    document.getElementById('subject-body').innerHTML = html;
+    const overlay = document.getElementById('subject-overlay');
+    overlay.classList.remove('closing');
+    overlay.classList.add('active');
+    document.body.style.overflow = 'hidden';
+
+    document.getElementById('subject-grid').querySelectorAll('.subject-choice-item:not(#subject-custom-btn)').forEach(el => {
+      const select = () => {
+        this.record.subject = el.dataset.name;
+        this.record.subjectEmoji = el.dataset.emoji;
+        this.renderSubjectHeader();
+        this.renderSubjectCard();
+        this.closePopup('subject-overlay');
+        this.playSound('select');
+        this.autoSave();
+        this.updateProgress();
+      };
+      el.addEventListener('click', select);
+      el.addEventListener('keydown', e => { if(e.key==='Enter'||e.key===' ') select(); });
+    });
+    document.getElementById('subject-custom-btn').addEventListener('click', () => {
+      const name = prompt('과목명을 입력하세요:');
+      if (!name || !name.trim()) return;
+      const emoji = prompt('아이콘(이모지)을 입력하세요:', '📌') || '📌';
+      this.addCustomSubject(name.trim());
+      this.record.subject = name.trim();
+      this.record.subjectEmoji = emoji;
+      this.renderSubjectHeader();
+      this.renderSubjectCard();
+      this.closePopup('subject-overlay');
+      this.playSound('select');
+      this.autoSave();
+      this.updateProgress();
+    });
+  },
+  getCustomSubjects() {
+    try { return JSON.parse(localStorage.getItem('uc_custom_subjects')||'[]'); }
+    catch(e){ return []; }
+  },
+  addCustomSubject(name) {
+    const list = this.getCustomSubjects();
+    if (!list.includes(name)) { list.push(name); localStorage.setItem('uc_custom_subjects', JSON.stringify(list)); }
+  },
+
+  // ── Unit Card ─────────────────────────────────────
+  renderUnitCard() {
+    const r = this.record;
+    const setVal = (id, field) => {
+      const el = document.getElementById(id);
+      el.textContent = r[field] || '클릭하여 입력';
+      el.classList.toggle('placeholder-text', !r[field]);
+    };
+    setVal('main-unit-val','mainUnit');
+    setVal('sub-unit-val','subUnit');
+    document.getElementById('session-current').value = r.session.current || '';
+    document.getElementById('session-total').value = r.session.total || '';
+    document.getElementById('acc-textarea').value = r.achievement || '';
+  },
+  activateInlineEdit(el, field) {
+    if (el.querySelector('input, textarea')) return; // already editing
+    const val = this.record[field] || '';
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'info-input';
+    input.value = val;
+    input.placeholder = '입력하세요';
+    el.innerHTML = '';
+    el.appendChild(input);
+    el.classList.add('editing');
+    input.focus();
+    input.select();
+    const commit = () => {
+      this.record[field] = input.value.trim();
+      el.classList.remove('editing');
+      this.renderUnitCard();
+      this.autoSave();
+      this.updateProgress();
+    };
+    let committed = false;
+    const safeCommit = () => { if (!committed) { committed = true; commit(); } };
+    input.addEventListener('blur', safeCommit);
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); safeCommit(); }
+      if (e.key === 'Escape') { committed = true; el.classList.remove('editing'); this.renderUnitCard(); }
+    });
+  },
+
+  // ── Goal Boxes ────────────────────────────────────
+  renderGoalBoxes() {
+    const r = this.record;
+    const container = document.getElementById('goal-boxes');
+    container.innerHTML = LEVELS.map(level => {
+      const studentGoals = Object.entries(r.studentGoals||{}).filter(([,v])=>v===level);
+      const chipsHTML = studentGoals.map(([name]) => `
+        <div class="student-chip in-${level}"
+             draggable="true" data-student="${name}" data-location="${level}"
+             aria-label="${name}">
+          ${name}
+        </div>
+      `).join('');
+      return `
+        <div class="goal-box level-${level}" id="goal-box-${level}" data-level="${level}"
+             aria-label="${level} 목표 드롭존">
+          <div class="goal-box-header">
+            <div class="level-badge ${level}">${level}</div>
+            <div class="goal-text-wrap">
+              <div class="goal-text${!r.goals[level]?' placeholder':''}"
+                   id="goal-text-${level}"
+                   data-level="${level}"
+                   tabindex="0" role="button"
+                   aria-label="${level} 목표 텍스트 편집">
+                ${r.goals[level] || '목표를 입력하세요 (클릭)'}
+              </div>
+            </div>
+          </div>
+          <div class="goal-drop-zone" id="drop-zone-${level}" data-level="${level}" aria-label="${level} 학생 배치 영역">
+            ${chipsHTML}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    // 이벤트 바인드
+    LEVELS.forEach(level => {
+      const box = document.getElementById(`goal-box-${level}`);
+      const textEl = document.getElementById(`goal-text-${level}`);
+      const zone = document.getElementById(`drop-zone-${level}`);
+
+      // 목표 텍스트 클릭 → 인라인 편집
+      const editGoal = () => this.editGoalText(level, textEl);
+      textEl.addEventListener('click', editGoal);
+      textEl.addEventListener('keydown', e => { if(e.key==='Enter'||e.key===' ') editGoal(); });
+
+      // 드롭존 — goal-box 전체를 drop target으로 사용
+      box.addEventListener('dragover', e => { e.preventDefault(); box.classList.add('drag-over'); });
+      box.addEventListener('dragleave', e => {
+        if (!box.contains(e.relatedTarget)) box.classList.remove('drag-over');
+      });
+      box.addEventListener('drop', e => {
+        e.preventDefault();
+        box.classList.remove('drag-over');
+        const name = e.dataTransfer.getData('text/student');
+        if (!name) return;
+        this.assignStudentToLevel(name, level);
+      });
+
+      // 칩 드래그
+      zone.querySelectorAll('.student-chip').forEach(chip => this.bindChipDrag(chip));
+    });
+  },
+  editGoalText(level, el) {
+    if (el.querySelector('input')) return;
+    const val = this.record.goals[level] || '';
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'goal-input';
+    input.value = val;
+    input.placeholder = `${level} 목표 입력`;
+    el.innerHTML = '';
+    el.appendChild(input);
+    input.focus();
+    input.select();
+    const commit = () => {
+      this.record.goals[level] = input.value.trim();
+      this.renderGoalBoxes();
+      this.autoSave();
+      this.updateProgress();
+    };
+    input.addEventListener('blur', commit);
+    input.addEventListener('keydown', e => {
+      if (e.key==='Enter') { e.preventDefault(); commit(); }
+      if (e.key==='Escape') { this.renderGoalBoxes(); }
+    });
+  },
+  assignStudentToLevel(name, level) {
+    this.record.studentGoals[name] = level;
+    this.renderGoalBoxes();
+    this.renderStudentPool();
+    this.playSound('check');
+    const goalText = this.record.goals[level];
+    if (goalText) {
+      this.speak(`${name}이는 ${level}목표입니다`);
+    } else {
+      this.speak(`${name}이를 ${level}에 배치했습니다`);
+    }
+    this.autoSave();
+    this.updateProgress();
+  },
+  returnStudentToPool(name) {
+    delete this.record.studentGoals[name];
+    this.renderGoalBoxes();
+    this.renderStudentPool();
+    this.autoSave();
+    this.updateProgress();
+  },
+
+  // ── Student Pool ──────────────────────────────────
+  renderStudentPool() {
+    const r = this.record;
+    const pool = document.getElementById('student-pool');
+    const students = this.settings.students || [];
+    // pool에 있는 학생 = studentGoals에 없거나 pool로 분류된 학생
+    const poolStudents = students.filter(name => !r.studentGoals[name] || r.studentGoals[name] === 'pool');
+    if (students.length === 0) {
+      pool.innerHTML = '<span style="color:var(--text-sub);font-size:14px;padding:4px 8px">⚙️ 설정에서 학생을 추가해주세요</span>';
+      return;
+    }
+    pool.innerHTML = poolStudents.map(name => `
+      <div class="student-chip" draggable="true" data-student="${name}" data-location="pool" aria-label="${name}">
+        ${name}
+      </div>
+    `).join('');
+    pool.querySelectorAll('.student-chip').forEach(chip => this.bindChipDrag(chip));
+
+    // pool 드롭존
+    pool.addEventListener('dragover', e => { e.preventDefault(); pool.classList.add('drag-over'); });
+    pool.addEventListener('dragleave', () => pool.classList.remove('drag-over'));
+    pool.addEventListener('drop', e => {
+      e.preventDefault();
+      pool.classList.remove('drag-over');
+      const name = e.dataTransfer.getData('text/student');
+      if (name) this.returnStudentToPool(name);
+    });
+  },
+  bindChipDrag(chip) {
+    chip.addEventListener('dragstart', e => {
+      e.dataTransfer.setData('text/student', chip.dataset.student);
+      chip.classList.add('dragging');
+      this.ensureAudio();
+    });
+    chip.addEventListener('dragend', () => chip.classList.remove('dragging'));
+
+    // 터치 폴백 (Pointer Events)
+    chip.addEventListener('pointerdown', e => this.startTouchDrag(e, chip));
+  },
+  startTouchDrag(e, chip) {
+    if (e.pointerType === 'mouse') return;
+    e.preventDefault();
+    const name = chip.dataset.student;
+    const rect = chip.getBoundingClientRect();
+    const offX = e.clientX - rect.left;
+    const offY = e.clientY - rect.top;
+
+    const ghost = chip.cloneNode(true);
+    ghost.classList.add('ghost');
+    ghost.style.width = rect.width + 'px';
+    ghost.style.left = (e.clientX - offX) + 'px';
+    ghost.style.top = (e.clientY - offY) + 'px';
+    document.body.appendChild(ghost);
+    chip.classList.add('dragging');
+
+    const move = e2 => {
+      ghost.style.left = (e2.clientX - offX) + 'px';
+      ghost.style.top = (e2.clientY - offY) + 'px';
+    };
+    const up = e2 => {
+      ghost.remove();
+      chip.classList.remove('dragging');
+      document.removeEventListener('pointermove', move);
+      document.removeEventListener('pointerup', up);
+      // 어디에 놓았는지 검사
+      const target = document.elementFromPoint(e2.clientX, e2.clientY);
+      if (!target) return;
+      const goalBox = target.closest('.goal-box');
+      const poolEl = target.closest('.student-pool');
+      if (goalBox) {
+        this.assignStudentToLevel(name, goalBox.dataset.level);
+      } else if (poolEl) {
+        this.returnStudentToPool(name);
+      }
+    };
+    document.addEventListener('pointermove', move);
+    document.addEventListener('pointerup', up);
+  },
+
+  // ── Activities ────────────────────────────────────
+  renderActivities() {
+    const r = this.record;
+    const list = document.getElementById('activities-list');
+    list.innerHTML = r.activities.map((act, idx) => `
+      <div class="activity-item${act.active?' active-act':''}" data-idx="${idx}" draggable="true">
+        <span class="act-drag-handle" aria-hidden="true">⋮⋮</span>
+        <div class="activity-num">${idx+1}</div>
+        <input class="act-input" type="text" value="${this.escAttr(act.text)}"
+               placeholder="활동 내용 입력" data-idx="${idx}" aria-label="활동 ${idx+1}">
+        <span class="act-done-mark">${act.active?'✓':''}</span>
+        <button class="act-del" data-idx="${idx}" aria-label="삭제">✕</button>
+      </div>
+    `).join('');
+
+    list.querySelectorAll('.act-input').forEach((input, idx) => {
+      input.addEventListener('change', () => {
+        r.activities[idx].text = input.value.trim();
+        this.autoSave();
+        this.updateProgress();
+      });
+      input.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && !e.isComposing) {
+          e.preventDefault();
+          r.activities[idx].text = input.value.trim();
+          if (input.value.trim()) {
+            r.activities.splice(idx+1, 0, { text:'', active:false });
+            this.renderActivities();
+            // IME 잔여 문자 유입 방지: 포커스를 약간 지연
+            setTimeout(() => {
+              const inputs = document.querySelectorAll('.act-input');
+              inputs[idx+1]?.focus();
+            }, 0);
+            this.autoSave();
+          }
+        }
+        if (e.key === 'Backspace' && input.value === '' && r.activities.length > 1) {
+          e.preventDefault();
+          r.activities.splice(idx, 1);
+          this.renderActivities();
+          const inputs = document.querySelectorAll('.act-input');
+          inputs[Math.max(0, idx-1)]?.focus();
+          this.autoSave();
+        }
+      });
+    });
+
+    list.querySelectorAll('.act-del').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        const idx = +btn.dataset.idx;
+        r.activities.splice(idx, 1);
+        this.renderActivities();
+        this.autoSave();
+        this.updateProgress();
+      });
+    });
+
+    list.querySelectorAll('.activity-item').forEach((item, idx) => {
+      item.addEventListener('click', e => {
+        if (e.target.classList.contains('act-input') || e.target.classList.contains('act-del') || e.target.classList.contains('act-drag-handle')) return;
+        r.activities[idx].active = !r.activities[idx].active;
+        this.renderActivities();
+        this.playSound('check');
+        this.autoSave();
+      });
+    });
+
+    // 활동 드래그 순서 변경
+    this.bindActivityDrag();
+  },
+  bindActivityDrag() {
+    const list = document.getElementById('activities-list');
+    let dragIdx = null;
+    list.querySelectorAll('.activity-item').forEach((item, idx) => {
+      item.addEventListener('dragstart', e => {
+        dragIdx = idx;
+        item.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+      });
+      item.addEventListener('dragend', () => item.classList.remove('dragging'));
+      item.addEventListener('dragover', e => { e.preventDefault(); });
+      item.addEventListener('drop', e => {
+        e.preventDefault();
+        if (dragIdx === null || dragIdx === idx) return;
+        const [moved] = this.record.activities.splice(dragIdx, 1);
+        this.record.activities.splice(idx, 0, moved);
+        this.renderActivities();
+        this.autoSave();
+        dragIdx = null;
+      });
+    });
+  },
+
+  // ── Video ─────────────────────────────────────────
+  renderVideo() {
+    const r = this.record;
+    const col = document.getElementById('col-video');
+    const urlInput = document.getElementById('video-url-input');
+    urlInput.value = r.videoUrl || '';
+
+    if (r.videoUrl) {
+      col.classList.add('visible');
+      const vid = this.parseYouTubeId(r.videoUrl);
+      const thumb = document.getElementById('video-img');
+      if (vid) {
+        thumb.src = `https://img.youtube.com/vi/${vid}/mqdefault.jpg`;
+        thumb.alt = r.videoTitle || '영상 썸네일';
+      } else {
+        thumb.src = '';
+      }
+      document.getElementById('video-title').textContent = r.videoTitle || r.videoUrl;
+    } else {
+      col.classList.remove('visible');
+    }
+  },
+  parseYouTubeId(url) {
+    try {
+      const u = new URL(url);
+      if (u.hostname.includes('youtu.be')) return u.pathname.slice(1);
+      if (u.hostname.includes('youtube.com')) return u.searchParams.get('v') || '';
+    } catch(e){}
+    return '';
+  },
+  applyVideoUrl(url) {
+    url = url.trim();
+    this.record.videoUrl = url;
+    if (!url) { this.record.videoTitle = ''; }
+    else {
+      // 간단한 제목 처리 (실제 API 없이)
+      this.record.videoTitle = '유튜브 영상';
+    }
+    this.renderVideo();
+    this.autoSave();
+  },
+
+  // ── Progress ──────────────────────────────────────
+  updateProgress() {
+    const r = this.record;
+    const students = this.settings.students || [];
+    const steps = [
+      !!r.subject,
+      !!(r.mainUnit && r.mainUnit.trim()),
+      !!(r.subUnit && r.subUnit.trim()),
+      !!(r.session.current || r.session.total),
+      !!(r.goals.A || r.goals.B || r.goals.C),
+      students.length === 0 ? true : students.every(name => r.studentGoals[name] && r.studentGoals[name] !== 'pool'),
+      r.activities.some(a => a.text.trim()),
+    ];
+    const done = steps.filter(Boolean).length;
+    const pct = Math.round(done / steps.length * 100);
+    document.getElementById('progress-bar').style.width = pct + '%';
+    document.getElementById('progress-steps').textContent = `${done}/${steps.length}`;
+    const labels = ['과목 선택','대단원 입력','소단원 입력','차시 입력','목표 입력','학생 배치','활동 입력'];
+    const nextStep = steps.findIndex(s => !s);
+    const statusEl = document.getElementById('status-text');
+    if (done === steps.length) {
+      statusEl.textContent = '🌟 수업 준비 완료!';
+      statusEl.classList.add('done');
+      if (!this.celebratedComplete) {
+        this.celebratedComplete = true;
+        this.celebrate();
+      }
+    } else {
+      statusEl.classList.remove('done');
+      statusEl.textContent = nextStep >= 0 ? `다음: ${labels[nextStep]}` : '수업 준비 중...';
+    }
+  },
+  celebrate() {
+    this.playSound('complete');
+    this.speak('수업 준비 완료! 좋은 수업 되세요!');
+    const overlay = document.getElementById('celebrate');
+    overlay.classList.add('active');
+    // 파티클
+    const colors = ['#FF8A7A','#FFC93C','#6BCB77','#5BB6FF','#B084EB'];
+    for (let i = 0; i < 60; i++) {
+      setTimeout(() => {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        p.style.cssText = `
+          left:${Math.random()*100}vw;top:-20px;
+          width:${6+Math.random()*10}px;height:${6+Math.random()*10}px;
+          background:${colors[Math.floor(Math.random()*colors.length)]};
+          animation-duration:${2+Math.random()*2}s;
+          animation-delay:0s;
+          opacity:1;
+        `;
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 4500);
+      }, i * 40);
+    }
+    setTimeout(() => overlay.classList.remove('active'), 3500);
+  },
+
+  // ── Popup helpers ─────────────────────────────────
+  closePopup(id) {
+    const overlay = document.getElementById(id || 'subject-overlay');
+    overlay.classList.add('closing');
+    setTimeout(() => { overlay.classList.remove('active','closing'); }, 200);
+    document.body.style.overflow = '';
+  },
+  openSettingsModal(tab) {
+    this.settingsTab = tab || 'info';
+    this.renderSettingsContent();
+    const overlay = document.getElementById('settings-overlay');
+    overlay.classList.remove('closing');
+    overlay.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  },
+  closeSettings() {
+    this.closePopup('settings-overlay');
+  },
+  renderSettingsContent() {
+    // 탭 활성화
+    document.querySelectorAll('.settings-tab').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.tab === this.settingsTab);
+    });
+    const content = document.getElementById('settings-content');
+    const s = this.settings;
+
+    if (this.settingsTab === 'info') {
+      content.innerHTML = `
+        <div class="settings-section active">
+          <h3>🏫 학급 정보</h3>
+          <div class="field">
+            <label>학교명</label>
+            <input type="text" id="set-school" value="${this.escAttr(s.schoolName||'')}" placeholder="○○초등학교">
+          </div>
+          <div class="field">
+            <label>학급명</label>
+            <input type="text" id="set-class" value="${this.escAttr(s.className||'')}" placeholder="특수학급">
+          </div>
+        </div>
+      `;
+      // 입력 즉시 settings에 반영 (탭 전환 시 값 손실 방지)
+      document.getElementById('set-school').addEventListener('input', e => { s.schoolName = e.target.value; });
+      document.getElementById('set-class').addEventListener('input', e => { s.className = e.target.value; });
+    } else if (this.settingsTab === 'students') {
+      const studentItems = (s.students||[]).map((name, i) => `
+        <div class="student-list-item" data-i="${i}">
+          <span class="nm">${i+1}. ${this.escHTML(name)}</span>
+          <button class="move-up" data-i="${i}">▲</button>
+          <button class="move-down" data-i="${i}">▼</button>
+          <button class="del" data-i="${i}">✕</button>
+        </div>
+      `).join('');
+      content.innerHTML = `
+        <div class="settings-section active">
+          <h3>👨‍🎓 학생 명단</h3>
+          <div class="field">
+            <label>학생 추가 (한 줄에 한 명)</label>
+            <textarea id="set-students-add" rows="4" placeholder="김민준&#10;이서연&#10;박지호"></textarea>
+            <div class="hint">이름을 입력 후 [➕ 추가] 버튼을 눌러주세요</div>
+          </div>
+          <button class="btn-save" id="add-students-btn" style="margin-bottom:14px;padding:10px 16px;border-radius:10px;font-size:15px">➕ 추가</button>
+          <div class="field">
+            <label>등록된 학생 (${(s.students||[]).length}명)</label>
+            <div id="student-edit-list">${studentItems || '<div style="color:var(--text-sub);font-size:14px;padding:8px">등록된 학생이 없습니다</div>'}</div>
+          </div>
+        </div>
+      `;
+      document.getElementById('add-students-btn').addEventListener('click', () => {
+        const ta = document.getElementById('set-students-add');
+        const names = ta.value.split('\n').map(n => n.trim()).filter(Boolean);
+        names.forEach(n => {
+          if (!s.students.includes(n)) s.students.push(n);
+        });
+        ta.value = '';
+        this.renderSettingsContent();
+      });
+      content.querySelectorAll('.move-up').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = +btn.dataset.i;
+          if (i <= 0) return;
+          [s.students[i-1], s.students[i]] = [s.students[i], s.students[i-1]];
+          this.renderSettingsContent();
+        });
+      });
+      content.querySelectorAll('.move-down').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = +btn.dataset.i;
+          if (i >= s.students.length-1) return;
+          [s.students[i+1], s.students[i]] = [s.students[i], s.students[i+1]];
+          this.renderSettingsContent();
+        });
+      });
+      content.querySelectorAll('.del').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = +btn.dataset.i;
+          s.students.splice(i, 1);
+          this.renderSettingsContent();
+        });
+      });
+    } else if (this.settingsTab === 'data') {
+      content.innerHTML = `
+        <div class="settings-section active">
+          <h3>💾 데이터 관리</h3>
+          <button class="data-btn" id="data-export">📤 전체 데이터 내보내기</button>
+          <button class="data-btn" id="data-import">📥 데이터 불러오기</button>
+          <button class="data-btn" id="data-clear" style="border-color:var(--danger);color:var(--danger)">🗑️ 모든 기록 삭제</button>
+          <input type="file" id="import-file" accept=".json" style="display:none">
+        </div>
+      `;
+      document.getElementById('data-export').addEventListener('click', () => {
+        const data = {};
+        Object.keys(localStorage).filter(k=>k.startsWith('uc_')).forEach(k => data[k]=localStorage.getItem(k));
+        const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `lesson_opener_backup_${Date.now()}.json`;
+        a.click();
+        this.toast('📤 내보내기 완료','success');
+      });
+      document.getElementById('data-import').addEventListener('click', () => {
+        document.getElementById('import-file').click();
+      });
+      document.getElementById('import-file').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = evt => {
+          try {
+            const data = JSON.parse(evt.target.result);
+            Object.entries(data).forEach(([k,v]) => { if(k.startsWith('uc_')) localStorage.setItem(k,v); });
+            this.toast('📥 불러오기 완료','success');
+            this.loadSettings();
+            this.applySettingsToUI();
+          } catch(e){ this.toast('파일 형식이 올바르지 않습니다','error'); }
+        };
+        reader.readAsText(file);
+      });
+      document.getElementById('data-clear').addEventListener('click', () => {
+        if (!confirm('모든 기록을 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.')) return;
+        Object.keys(localStorage).filter(k=>k.startsWith('uc_record_')).forEach(k=>localStorage.removeItem(k));
+        this.toast('🗑️ 기록이 삭제되었습니다');
+      });
+    }
+  },
+  saveSettingsFromModal() {
+    const s = this.settings;
+    if (this.settingsTab === 'info') {
+      const school = document.getElementById('set-school');
+      const cls = document.getElementById('set-class');
+      if (school) s.schoolName = school.value.trim();
+      if (cls) s.className = cls.value.trim();
+    }
+    this.saveSettingsData();
+    this.applySettingsToUI();
+    this.renderStudentPool();
+    this.updateProgress();
+    this.toast('설정이 저장되었습니다 ✅','success');
+    this.playSound('save');
+  },
+
+  // ── Previous Records ──────────────────────────────
+  openPrevRecords() {
+    const records = this.getAllRecords();
+    const overlay = document.getElementById('prev-overlay');
+    const body = document.getElementById('prev-body');
+    if (records.length === 0) {
+      body.innerHTML = `<div style="text-align:center;padding:40px;color:var(--text-sub);font-size:18px">저장된 기록이 없습니다</div>`;
+    } else {
+      body.innerHTML = `<div class="prev-list">
+        ${records.slice(0, 30).map(r => `
+          <div class="prev-item" data-key="${r.key}">
+            <span class="pi-subject">${r.subjectEmoji||'📖'} ${r.subject||'(과목 없음)'}</span>
+            <div class="pi-info">
+              ${r.mainUnit ? `<div>${this.escHTML(r.mainUnit)}</div>` : ''}
+              ${r.session?.current ? `<div class="pi-session">${r.session.current}/${r.session.total||'?'}차시</div>` : ''}
+            </div>
+            <span class="pi-date">${r.savedAt ? r.savedAt.slice(0,10) : ''}</span>
+          </div>
+        `).join('')}
+      </div>`;
+      body.querySelectorAll('.prev-item').forEach(el => {
+        el.addEventListener('click', () => {
+          const key = el.dataset.key;
+          try {
+            const loaded = JSON.parse(localStorage.getItem(key));
+            if (!loaded) return;
+            // 새 기록으로 사용 (savedAt 초기화)
+            this.record = { ...loaded, savedAt: null };
+            this.celebratedComplete = false;
+            this.renderAll();
+            this.closePopup('prev-overlay');
+            this.toast('이전 차시를 불러왔습니다. 수정 후 저장하세요','success');
+          } catch(e){ this.toast('불러오기 실패','error'); }
+        });
+      });
+    }
+    overlay.classList.remove('closing');
+    overlay.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  },
+
+  // ── Global Bindings ───────────────────────────────
+  bindGlobal() {
+    // 헤더 과목 버튼
+    document.getElementById('header-subject-btn').addEventListener('click', () => this.openSubjectPopup());
+    // 과목 카드
+    document.getElementById('subject-display').addEventListener('click', () => this.openSubjectPopup());
+    document.getElementById('subject-display').addEventListener('keydown', e => {
+      if (e.key==='Enter'||e.key===' ') this.openSubjectPopup();
+    });
+    // 팝업 닫기
+    document.getElementById('subject-close').addEventListener('click', () => this.closePopup('subject-overlay'));
+    document.getElementById('subject-overlay').addEventListener('click', e => {
+      if (e.target.id==='subject-overlay') this.closePopup('subject-overlay');
+    });
+    // 이전차시
+    document.getElementById('btn-prev').addEventListener('click', () => this.openPrevRecords());
+    document.getElementById('prev-close').addEventListener('click', () => this.closePopup('prev-overlay'));
+    document.getElementById('prev-overlay').addEventListener('click', e => {
+      if (e.target.id==='prev-overlay') this.closePopup('prev-overlay');
+    });
+    // 저장
+    document.getElementById('btn-save').addEventListener('click', () => this.saveRecord(true));
+    // 설정
+    document.getElementById('btn-settings').addEventListener('click', () => this.openSettingsModal('info'));
+    document.getElementById('settings-close').addEventListener('click', () => this.closeSettings());
+    document.getElementById('settings-cancel').addEventListener('click', () => this.closeSettings());
+    document.getElementById('settings-save').addEventListener('click', () => this.saveSettingsFromModal());
+    document.getElementById('settings-overlay').addEventListener('click', e => {
+      if (e.target.id==='settings-overlay') this.closeSettings();
+    });
+    document.querySelectorAll('.settings-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        this.settingsTab = btn.dataset.tab;
+        this.renderSettingsContent();
+      });
+    });
+
+    // 단원 필드 인라인 편집
+    ['main-unit-val','sub-unit-val'].forEach(id => {
+      const el = document.getElementById(id);
+      const field = el.dataset.field;
+      el.addEventListener('click', () => this.activateInlineEdit(el, field));
+      el.addEventListener('keydown', e => { if(e.key==='Enter'||e.key===' ') this.activateInlineEdit(el, field); });
+    });
+
+    // 차시 입력
+    ['session-current','session-total'].forEach(id => {
+      document.getElementById(id).addEventListener('change', () => {
+        this.record.session.current = document.getElementById('session-current').value;
+        this.record.session.total = document.getElementById('session-total').value;
+        this.autoSave();
+        this.updateProgress();
+      });
+    });
+
+    // 성취기준 토글
+    document.getElementById('acc-toggle').addEventListener('click', () => {
+      const body = document.getElementById('acc-body');
+      const arrow = document.getElementById('acc-arrow');
+      const isOpen = body.classList.toggle('open');
+      arrow.textContent = isOpen ? '▲' : '▼';
+      document.getElementById('acc-toggle').setAttribute('aria-expanded', isOpen);
+    });
+    document.getElementById('acc-textarea').addEventListener('change', () => {
+      this.record.achievement = document.getElementById('acc-textarea').value;
+      this.autoSave();
+    });
+
+    // 활동 추가
+    document.getElementById('add-act-btn').addEventListener('click', () => {
+      this.record.activities.push({ text:'', active:false });
+      this.renderActivities();
+      const inputs = document.querySelectorAll('.act-input');
+      inputs[inputs.length-1]?.focus();
+      this.autoSave();
+    });
+
+    // 영상 URL
+    document.getElementById('video-url-btn').addEventListener('click', () => {
+      const url = document.getElementById('video-url-input').value;
+      this.applyVideoUrl(url);
+    });
+    document.getElementById('video-url-input').addEventListener('keydown', e => {
+      if (e.key==='Enter') this.applyVideoUrl(e.target.value);
+    });
+    document.getElementById('video-thumb').addEventListener('click', () => {
+      const url = this.record.videoUrl;
+      if (url) window.open(url, '_blank', 'noopener');
+    });
+
+    // ESC
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        ['subject-overlay','prev-overlay','settings-overlay'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el.classList.contains('active')) this.closePopup(id);
+        });
+      }
+    });
+
+    // 터치/클릭 → TTS/오디오 잠금해제
+    const unlock = () => { this.unlockTTS(); this.ensureAudio(); };
+    document.addEventListener('click', unlock, { once:false, capture:true });
+    document.addEventListener('touchstart', unlock, { once:false, capture:true });
+  },
+
+  // ── Audio / TTS ───────────────────────────────────
+  ensureAudio() {
+    if (!this.audio) {
+      try { this.audio = new (window.AudioContext||window.webkitAudioContext)(); }
+      catch(e){ return null; }
+    }
+    if (this.audio.state === 'suspended') this.audio.resume();
+    return this.audio;
+  },
+  playSound(type) {
+    if (this.muted) return;
+    const ctx = this.ensureAudio(); if (!ctx) return;
+    const seq = {
+      select:[{f:450,t:0,d:.15}],
+      check:[{f:600,t:0,d:.1}],
+      save:[{f:523,t:0,d:.12},{f:659,t:.12,d:.12},{f:784,t:.24,d:.18}],
+      complete:[{f:523,t:0,d:.12},{f:659,t:.13,d:.12},{f:784,t:.26,d:.12},{f:1047,t:.39,d:.3}],
+    }[type] || [{f:450,t:0,d:.15}];
+    seq.forEach(({f,t,d}) => {
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.connect(g); g.connect(ctx.destination);
+      osc.frequency.value = f; osc.type = 'sine';
+      g.gain.setValueAtTime(.3, ctx.currentTime+t);
+      g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime+t+d);
+      osc.start(ctx.currentTime+t); osc.stop(ctx.currentTime+t+d+.05);
+    });
+  },
+  unlockTTS() {
+    if (this.ttsUnlocked || !('speechSynthesis' in window)) return;
+    try {
+      this.ttsUnlocked = true;
+      this.ttsVoices = window.speechSynthesis.getVoices();
+    } catch(e){}
+  },
+  speak(text, opts={}) {
+    text = String(text||'').trim();
+    if (this.muted || !text) return;
+    if (!('speechSynthesis' in window)) return;
+    const now = Date.now();
+    if (text===this.ttsLastText && now-this.ttsLastAt<350) return;
+    this.ttsLastText = text; this.ttsLastAt = now;
+    this.unlockTTS();
+    const doSpeak = (tryCount=0) => {
+      try {
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang='ko-KR'; u.rate=opts.rate??0.95; u.pitch=opts.pitch??1.05; u.volume=opts.volume??1.0;
+        const voices = this.ttsVoices?.length ? this.ttsVoices : window.speechSynthesis.getVoices();
+        this.ttsVoices = voices;
+        const ko = voices.find(v=>v.lang==='ko-KR')||voices.find(v=>v.lang?.startsWith('ko'))||voices.find(v=>/Korean|한국/i.test(v.name));
+        if (ko) u.voice = ko;
+        u.onerror = e => {
+          if (['canceled','interrupted'].includes(e.error) && tryCount<1) { setTimeout(()=>doSpeak(tryCount+1),180); return; }
+        };
+        window.speechSynthesis.speak(u);
+      } catch(e){}
+    };
+    try { if(window.speechSynthesis.speaking||window.speechSynthesis.pending) window.speechSynthesis.cancel(); } catch(e){}
+    setTimeout(()=>doSpeak(0), 180);
+  },
+
+  // ── Toast ─────────────────────────────────────────
+  toast(msg, type) {
+    const container = document.getElementById('toasts');
+    const div = document.createElement('div');
+    div.className = 'toast' + (type?' '+type:'');
+    div.textContent = msg;
+    container.appendChild(div);
+    setTimeout(() => div.remove(), 2600);
+    const live = document.getElementById('aria-live');
+    if (live) live.textContent = msg;
+  },
+
+  // ── Helpers ───────────────────────────────────────
+  escHTML(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); },
+  escAttr(s) { return String(s||'').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); },
+};
+
+// 실행
+document.addEventListener('DOMContentLoaded', () => App.init());
+</script>
+</body>
+</html>
